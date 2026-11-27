@@ -5,5 +5,10 @@
   "capacity_yuan": 80,
   "per_counter_sku": 18,
   "markdown_pct": 20,
-  "coverage": 0.85
+  "coverage": 0.85,
+  "next_oven_min": 1230,
+  "oven_slots": 18,
+  "basic_display": 6,
+  "pieces_per_slot": 1,
+  "distance_limit": 5.0
 }

@@ -126,6 +126,31 @@ function renderEvidence() {
     }
 }
 
+function renderRebake(plan, commit = null) {
+    if (!plan) return;
+    const budget = plan.budget || {};
+    const pills = [
+        [`炉位 ${plan.slots_used ?? 0}/${plan.oven_slots ?? 0}`, `余 ${plan.slots_remaining ?? 0}`],
+        ['补烤件数', plan.total_units ?? 0],
+        ['基本陈列缺口', plan.basic_shortfall_units ?? 0],
+        ['风险挂起商品', plan.risk_limited_count ?? 0],
+        ['折扣名额占用', '不占用'],
+        ['折扣预算剩余（元）', budget.discount_remaining_cents === null || budget.discount_remaining_cents === undefined ? '—' : (budget.discount_remaining_cents / 100).toFixed(2)],
+    ];
+    byId('rebake-metrics').replaceChildren(...pills.map(([label, value]) => {
+        const pill = named('span', undefined, 'rebake-pill');
+        pill.append(document.createTextNode(label));
+        pill.append(named('strong', value));
+        return pill;
+    }));
+    const state = commit?.deduplicated ? '同一班已存在，未新增记录'
+        : commit?.changed ? `已提交第 ${commit.revision || 1} 版`
+        : '预览（尚未提交）';
+    byId('rebake-summary').textContent =
+        `下炉时间 ${plan.next_oven_min ?? '—'} 分钟 · 基本陈列 ${plan.basic_display ?? '—'} 件/柜台商品 · ${state} · 原子提交，中断保留上一版`;
+    renderTable(byId('rebake-rows'), plan.rows || []);
+}
+
 function render(snapshot) {
     active = snapshot;
     selectedRow = null;
@@ -133,6 +158,7 @@ function render(snapshot) {
     byId('run-id').textContent = snapshot.run_id;
     byId('export').disabled = false;
     renderMetrics(snapshot.metrics);
+    renderRebake(snapshot.rebake);
     renderRows();
     renderEvidence();
     const chart = byId('chart');
@@ -181,6 +207,25 @@ byId('scenario').addEventListener('submit', async (event) => {
         button.disabled = false;
     }
 });
+byId('rebake-run').addEventListener('click', async () => {
+    const button = byId('rebake-run');
+    button.disabled = true;
+    announce('正在生成并提交补烤排程');
+    try {
+        const requestedCapacity = byId('capacity').valueAsNumber;
+        const body = byId('capacity').value.trim() === '' ? {} : {capacity: requestedCapacity};
+        const result = await getResult('/api/rebake/run', {
+            method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+        });
+        if (active) active.rebake = result;
+        renderRebake(result, result);
+        announce(result.deduplicated ? '同一班重跑完成，未新增补烤记录' : '补烤排程已原子提交');
+    } catch (error) {
+        announce(error.message, true);
+    } finally {
+        button.disabled = false;
+    }
+});
 byId('export').addEventListener('click', () => {
     if (!active) return;
     const url = URL.createObjectURL(new Blob([JSON.stringify(active, null, 2)], {type:'application/json'}));
@@ -199,6 +244,7 @@ byId('print')?.addEventListener('click', () => window.print());
         render(await getResult('/api/overview'));
         announce('样例已就绪');
         byId('submit').disabled = false;
+        byId('rebake-run').disabled = false;
     } catch (error) {
         announce(error.message, true);
     }

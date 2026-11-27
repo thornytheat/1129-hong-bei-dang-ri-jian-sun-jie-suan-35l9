@@ -103,7 +103,7 @@ def run(capacity: int | None = None, *, dataset: Path | None = None) -> dict:
         stage("日结汇总", f"{receipts_summary['approved']} 张收据验证通过，{receipts_summary['exceptions']} 张待查", receipts + [line.evidence() for line in cashbook] + coupon_issues),
     ]
     series = [{"label": row["lot"], "value": row["at_risk"]} for row in sorted(rows, key=lambda row: row["lot"])[:12]]
-    return {"metrics": {"仍可售件数": totals["sellable"], "预留折扣（元）": used / 100,
+    result = {"metrics": {"仍可售件数": totals["sellable"], "预留折扣（元）": used / 100,
                         "待查收据": receipts_summary["exceptions"], "通过收据实收（元）": receipts_summary["net_cents"] / 100},
             "columns": {"lot": "炉次", "station": "柜台", "sku": "商品", "available": "可售", "at_risk": "滞销预测",
                         "units": "核准件数", "reserved_yuan": "预留金额（元）", "reason": "处置"},
@@ -111,3 +111,9 @@ def run(capacity: int | None = None, *, dataset: Path | None = None) -> dict:
                 "budget_cents": budget * 100, "comparison": comparison,
                 "reservations": approvals.burn_curve(rows),
             }, "model_replay": [trial.evidence() for trial in trials]}
+    # Lazy import keeps the scheduling module independently testable while
+    # ensuring pipeline.run and the web page share one recomputed result.
+    from .rebake_schedule.service import schedule_from_snapshot
+    rebake = schedule_from_snapshot(result, config)
+    result["rebake"] = rebake
+    return result

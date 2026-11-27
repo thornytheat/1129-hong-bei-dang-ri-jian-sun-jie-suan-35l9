@@ -29,6 +29,17 @@
         </form>
       </header>
       <dl class="kpis" id="metrics" aria-label="本批指标"></dl>
+      <section class="panel rebake" aria-labelledby="rebake-heading">
+        <div class="panel-heading">
+          <div>
+            <h2 id="rebake-heading">补烤排程单</h2>
+            <p id="rebake-summary">按可抵扣余货、保守可售量、历史距离和校准样本裁决；同班重跑不新增记录，中断保留上一版</p>
+          </div>
+          <button class="primary" id="rebake-run" type="button" disabled>重跑/提交本班排程</button>
+        </div>
+        <div id="rebake-metrics" class="rebake-metrics" aria-label="补烤炉位与限量"></div>
+        <div id="rebake-rows" class="table-scroll" tabindex="0" role="region" aria-label="补烤排程单"></div>
+      </section>
       <div class="board">
         <section class="panel signal" aria-labelledby="chart-heading">
           <div class="panel-heading"><h2 id="chart-heading">余货与折价</h2><p>余货测算</p></div>

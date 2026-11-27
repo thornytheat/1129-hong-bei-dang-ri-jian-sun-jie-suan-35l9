@@ -25,6 +25,11 @@ input {width:100%;min-width:0;min-height:34px;padding:4px 9px;border:1px solid v
 .kpi {background:var(--surface);padding:10px 10px;border:1px solid var(--border);border-radius:var(--radius);min-width:0;}
 .kpi dt {color:var(--muted);font-size:0.844rem;}
 .kpi dd {font-size:clamp(1rem,2.40vw,1.56rem);font-weight:750;overflow-wrap:anywhere;}
+.rebake {margin:0 0 13px;}
+.rebake-metrics {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+.rebake-pill {border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:.84rem;background:var(--background);}
+.rebake-pill strong {margin-left:4px;}
+.rebake .table-scroll {max-height:280px;}
 .panel {min-width:0;padding:19px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);}
 .panel-heading {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:16px;}
 .panel-heading h2 {font-size:1.090rem;}

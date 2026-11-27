@@ -5,6 +5,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --disable-pip-version-check -r requirements.txt
 RUN useradd --system --no-create-home appuser
 COPY . .
+RUN mkdir -p /app/state && chown appuser:appuser /app/state
 USER appuser
 EXPOSE 8000
 CMD ["python", "-m", "bakerylot.delivery", "serve"]

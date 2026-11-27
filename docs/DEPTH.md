@@ -12,6 +12,7 @@
 | M4 折价区间 | 复核校准误差、库存风险上界和工况距离 | 运行证据第 4 段 | `src/bakerylot/markdown_bands/contracts.py` `src/bakerylot/markdown_bands/analysis.py` `src/bakerylot/markdown_bands/service.py` | `tests/test_markdown_bands.py` |
 | M5 促销限量 | 按柜台和商品占用折扣预算与授予量 | 运行证据第 5 段 | `src/bakerylot/shelf_action/contracts.py` `src/bakerylot/shelf_action/analysis.py` `src/bakerylot/shelf_action/service.py` | `tests/test_shelf_action.py` |
 | M6 日结汇总 | 核对现金、抵扣券和授予额度，跟踪待查单 | 运行证据第 6 段 | `src/bakerylot/drawer_close/contracts.py` `src/bakerylot/drawer_close/analysis.py` `src/bakerylot/drawer_close/service.py` | `tests/test_drawer_close.py` |
+| M7 补烤排程 | 扣除下炉前过期余货，分配基本陈列与可售罄炉位，按班次幂等原子提交 | 折价页「补烤排程单」/ `rebake_schedule` | `src/bakerylot/rebake_schedule/analysis.py` `src/bakerylot/rebake_schedule/service.py` `src/bakerylot/rebake_schedule/store.py` | `tests/test_rebake_rules.py` |
 
 ## 陷阱登记
 
